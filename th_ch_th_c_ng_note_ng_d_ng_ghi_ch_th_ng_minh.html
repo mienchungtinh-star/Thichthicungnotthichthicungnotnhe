@@ -1,0 +1,2193 @@
+<!-- ... existing code ... -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thích Thì CÙNG NOTE! - Ứng dụng Ghi chú Thông minh</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* Biến CSS chuẩn bảng màu Đỏ - Cam - Vàng cho GHICHUCUATOI */
+        :root {
+            --brand-red: #dc2626;
+            --brand-red-dark: #991b1b;
+            --brand-orange: #ea580c;
+            --brand-orange-light: #f97316;
+            --brand-amber: #f59e0b;
+            --brand-gold: #fbbf24;
+            --bg-cream: #fffbeb;
+            --bg-warm: #fff7ed;
+            --bg-rose-tint: #fef2f2;
+            --surface-white: #ffffff;
+            --text-dark: #1f2937;
+            --text-muted: #6b7280;
+            --border-warm: #fed7aa;
+            --border-gold: #fcd34d;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: var(--text-dark);
+            background: linear-gradient(135deg, #7f1d1d 0%, #c2410c 45%, #d97706 100%);
+            background-attachment: fixed;
+        }
+
+        .font-display {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        }
+
+        /* Tiện ích hiển thị & bố cục dự phòng khi mở file trực tiếp hoặc mạng chậm */
+        .hidden {
+            display: none !important;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .grid {
+            display: grid;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .justify-center {
+            justify-content: center;
+        }
+
+        .gap-2 {
+            gap: 0.5rem;
+        }
+
+        .gap-3 {
+            gap: 0.75rem;
+        }
+
+        .gap-4 {
+            gap: 1rem;
+        }
+
+        .w-full {
+            width: 100%;
+        }
+
+        .h-full {
+            height: 100%;
+        }
+
+        .min-h-screen {
+            min-height: 100vh;
+        }
+
+        /* Nền & thẻ trang Đăng nhập / Đăng ký */
+        .auth-backdrop {
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background:
+                radial-gradient(circle at 12% 18%, rgba(251, 191, 36, 0.32), transparent 40%),
+                radial-gradient(circle at 88% 82%, rgba(220, 38, 38, 0.38), transparent 45%),
+                linear-gradient(135deg, #991b1b 0%, #ea580c 52%, #f59e0b 100%);
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 28rem;
+            background: #ffffff;
+            border-radius: 1.5rem;
+            border: 2px solid var(--border-gold);
+            box-shadow: 0 24px 60px rgba(127, 29, 29, 0.38);
+            padding: 2rem;
+        }
+
+        .brand-gradient-btn {
+            background: linear-gradient(90deg, #dc2626 0%, #ea580c 55%, #f59e0b 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(234, 88, 12, 0.35);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+        }
+
+        .brand-gradient-btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.04);
+            box-shadow: 0 12px 24px rgba(220, 38, 38, 0.42);
+        }
+
+        .brand-gradient-btn:active {
+            transform: translateY(0);
+        }
+
+        .brand-outline-btn {
+            background: var(--bg-warm);
+            color: var(--brand-red-dark);
+            border: 1.5px solid var(--border-warm);
+            border-radius: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .brand-outline-btn:hover {
+            background: #ffedd5;
+            border-color: var(--brand-orange-light);
+        }
+
+        /* Khung Workspace chính */
+        .app-shell {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background: var(--bg-cream);
+        }
+
+        .top-brand-bar {
+            height: 4rem;
+            background: linear-gradient(90deg, #991b1b 0%, #dc2626 35%, #ea580c 72%, #f59e0b 100%);
+            color: #ffffff;
+            border-bottom: 2px solid var(--brand-gold);
+            box-shadow: 0 6px 20px rgba(153, 27, 27, 0.25);
+            padding: 0 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+
+        .workspace-grid {
+            flex: 1;
+            display: flex;
+            min-height: calc(100vh - 4rem);
+            background: var(--bg-cream);
+        }
+
+        /* Cột danh sách ghi chú */
+        .notes-sidebar-panel {
+            width: 21rem;
+            flex-shrink: 0;
+            background: #ffffff;
+            border-right: 1.5px solid var(--border-warm);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .note-card-item {
+            cursor: pointer;
+            padding: 0.9rem;
+            border-radius: 1rem;
+            border: 1.5px solid #ffedd5;
+            border-left-width: 5px;
+            background: #ffffff;
+            transition: all 0.18s ease;
+        }
+
+        .note-card-item:hover {
+            background: var(--bg-warm);
+            border-color: var(--border-gold);
+        }
+
+        .note-card-item.is-active {
+            background: linear-gradient(135deg, #fffbeb 0%, #ffedd5 100%);
+            border-color: var(--brand-orange);
+            box-shadow: 0 6px 16px rgba(234, 88, 12, 0.14);
+        }
+
+        .note-card-item.tag-red {
+            border-left-color: #dc2626;
+        }
+
+        .note-card-item.tag-orange {
+            border-left-color: #ea580c;
+        }
+
+        .note-card-item.tag-amber {
+            border-left-color: #f59e0b;
+        }
+
+        /* Vùng soạn thảo ghi chú */
+        .editor-main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            background: linear-gradient(180deg, #fffbeb 0%, #fff7ed 60%, #fef2f2 100%);
+        }
+
+        .editor-toolbar {
+            background: #ffffff;
+            border-bottom: 1.5px solid var(--border-warm);
+            padding: 0.65rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .image-action-bar {
+            background: linear-gradient(90deg, #fef2f2 0%, #fff7ed 50%, #fffbeb 100%);
+            border-bottom: 1.5px solid var(--border-gold);
+            padding: 0.55rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .paper-sheet {
+            background: #ffffff;
+            border: 1.5px solid var(--border-warm);
+            border-radius: 1.5rem;
+            box-shadow: 0 12px 32px rgba(234, 88, 12, 0.08);
+            padding: 1.75rem;
+        }
+
+        /* Cột Trợ lý AI Gemini */
+        .ai-sidebar-panel {
+            width: 23rem;
+            flex-shrink: 0;
+            background: linear-gradient(180deg, #ffffff 0%, #fff7ed 55%, #fef3c7 100%);
+            border-left: 1.5px solid var(--border-gold);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ai-header-banner {
+            padding: 1rem;
+            background: linear-gradient(90deg, #991b1b 0%, #dc2626 40%, #ea580c 75%, #f59e0b 100%);
+            color: #ffffff;
+            border-bottom: 2px solid var(--brand-gold);
+        }
+
+        .ai-action-card {
+            width: 100%;
+            text-align: left;
+            padding: 0.75rem;
+            border-radius: 0.9rem;
+            background: #ffffff;
+            border: 1.5px solid var(--border-warm);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.18s ease;
+        }
+
+        .ai-action-card:hover {
+            background: #fff7ed;
+            border-color: var(--brand-orange-light);
+            transform: translateX(2px);
+        }
+
+        .ai-response-card {
+            background: #ffffff;
+            border: 1.5px solid var(--border-gold);
+            border-radius: 1rem;
+            padding: 1rem;
+            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.14);
+        }
+
+        /* Modal & Thông báo Toast */
+        .modal-backdrop-layer {
+            position: fixed;
+            inset: 0;
+            background: rgba(69, 10, 10, 0.65);
+            backdrop-filter: blur(4px);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-card-box {
+            background: #ffffff;
+            border: 2px solid var(--border-gold);
+            border-radius: 1.5rem;
+            max-width: 32rem;
+            width: 100%;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Định dạng nội dung trong trình soạn thảo */
+        #note-editor {
+            min-height: 240px;
+            outline: none;
+            color: var(--text-dark);
+            line-height: 1.7;
+        }
+
+        #note-editor:empty:before {
+            content: attr(data-placeholder);
+            color: #9ca3af;
+            pointer-events: none;
+            display: block;
+        }
+
+        #note-editor table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #fdba74;
+        }
+
+        #note-editor th,
+        #note-editor td {
+            border: 1px solid #fed7aa;
+            padding: 8px 12px;
+            text-align: left;
+            min-width: 80px;
+        }
+
+        #note-editor th {
+            background: linear-gradient(90deg, #fef2f2, #ffedd5);
+            font-weight: 700;
+            color: #991b1b;
+        }
+
+        #note-editor blockquote {
+            border-left: 4px solid #f59e0b;
+            background: #fffbeb;
+            padding: 10px 14px;
+            margin: 12px 0;
+            border-radius: 0 10px 10px 0;
+            color: #78350f;
+        }
+
+        #note-editor ul {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            margin: 0.5rem 0;
+        }
+
+        /* Hiệu ứng viền phát sáng nhẹ cho AI */
+        @keyframes aiPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.65); }
+            50% { box-shadow: 0 0 16px 3px rgba(251, 191, 36, 0.9); }
+        }
+
+        .ai-glow {
+            animation: aiPulse 2.4s infinite;
+        }
+
+        /* Tùy chỉnh thanh cuộn tông ấm */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #fff7ed;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #fdba74;
+            border-radius: 9999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ea580c;
+        }
+
+        /* Responsive cho màn hình nhỏ & tablet khi mở trực tiếp */
+        @media (max-width: 1279px) {
+            .ai-sidebar-panel {
+                position: fixed;
+                top: 4rem;
+                right: 0;
+                bottom: 0;
+                z-index: 25;
+                max-width: 92vw;
+                box-shadow: -12px 0 32px rgba(127, 29, 29, 0.25);
+            }
+        }
+
+        @media (max-width: 767px) {
+            .notes-sidebar-panel {
+                position: fixed;
+                top: 4rem;
+                left: 0;
+                bottom: 0;
+                z-index: 25;
+                max-width: 88vw;
+                box-shadow: 12px 0 32px rgba(127, 29, 29, 0.25);
+            }
+        }
+    </style>
+</head>
+<!-- ... existing code ... -->
+<!-- ... existing code ... -->
+<!-- Vùng thông báo Toast nổi -->
+<div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none" style="position: fixed; bottom: 1.25rem; right: 1.25rem; z-index: 60; display: flex; flex-direction: column; gap: 0.5rem;"></div>
+
+<!-- ==================== MÀN HÌNH 1: ĐĂNG NHẬP / ĐĂNG KÝ ==================== -->
+<section id="auth-screen" class="auth-backdrop min-h-screen w-full flex items-center justify-center p-4 sm:p-6">
+    <div class="auth-card max-w-md w-full bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-amber-200 p-6 sm:p-8">
+        <!-- Logo & Tên thương hiệu GHICHUCUATOI -->
+        <div class="text-center mb-6">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-red-600 via-orange-500 to-amber-400 text-white shadow-lg mb-3 ai-glow" style="background: linear-gradient(135deg, #dc2626, #ea580c, #f59e0b);">
+                <i class="fa-solid fa-fire-flame-curved text-3xl"></i>
+            </div>
+            <h1 class="font-display font-extrabold text-3xl tracking-tight bg-gradient-to-r from-red-600 via-orange-600 to-amber-500 bg-clip-text text-transparent" style="color: #b91c1c;">
+                Thích Thì CÙNG NOTE!
+            </h1>
+            <p class="text-sm text-gray-600 mt-1 font-medium">
+                Ghi chú cá nhân rực rỡ • Tích hợp AI & Hình ảnh
+            </p>
+        </div>
+
+        <!-- Chuyển đổi tab Đăng nhập / Đăng ký -->
+        <div class="grid grid-cols-2 gap-2 p-1.5 bg-amber-50 rounded-xl border border-amber-200 mb-6" style="background: #fffbeb; border: 1px solid #fde68a;">
+            <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="py-2 text-sm font-semibold rounded-lg bg-white text-red-600 shadow-sm transition" style="background: #ffffff; color: #dc2626;">
+                Đăng nhập
+            </button>
+            <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="py-2 text-sm font-semibold rounded-lg text-gray-600 hover:text-orange-600 transition" style="color: #4b5563;">
+                Đăng ký mới
+            </button>
+        </div>
+
+        <!-- Thông báo lỗi xác thực -->
+        <div id="auth-error-msg" class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium flex items-center gap-2" style="background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c;">
+            <i class="fa-solid fa-circle-exclamation text-red-600"></i>
+            <span id="auth-error-text"></span>
+        </div>
+
+        <!-- Form Đăng nhập / Đăng ký -->
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+            <div id="fullname-group" class="hidden" style="margin-bottom: 0.75rem;">
+                <label class="block text-xs font-bold uppercase tracking-wider text-orange-800 mb-1.5" style="color: #9a3412;">Họ và tên</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-orange-500">
+                        <i class="fa-regular fa-id-card"></i>
+                    </span>
+                    <input type="text" id="auth-fullname" placeholder="Ví dụ: Minh Anh" class="w-full pl-10 pr-4 py-2.5 bg-amber-50/50 border border-amber-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition" style="width: 100%; padding: 0.65rem 1rem 0.65rem 2.4rem; background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 0.75rem;">
+                </div>
+            </div>
+
+            <div style="margin-bottom: 0.75rem;">
+                <label class="block text-xs font-bold uppercase tracking-wider text-orange-800 mb-1.5" style="color: #9a3412;">Tên đăng nhập</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-orange-500">
+                        <i class="fa-regular fa-user"></i>
+                    </span>
+                    <input type="text" id="auth-username" required placeholder="Nhập tên đăng nhập (VD: demo)" class="w-full pl-10 pr-4 py-2.5 bg-amber-50/50 border border-amber-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition" style="width: 100%; padding: 0.65rem 1rem 0.65rem 2.4rem; background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 0.75rem;">
+                </div>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <label class="block text-xs font-bold uppercase tracking-wider text-orange-800 mb-1.5" style="color: #9a3412;">Mật khẩu</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-orange-500">
+                        <i class="fa-solid fa-lock"></i>
+                    </span>
+                    <input type="password" id="auth-password" required placeholder="Nhập mật khẩu (VD: 123)" class="w-full pl-10 pr-10 py-2.5 bg-amber-50/50 border border-amber-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition" style="width: 100%; padding: 0.65rem 2.5rem 0.65rem 2.4rem; background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 0.75rem;">
+                    <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-orange-600" style="position: absolute; right: 0.65rem; top: 50%; transform: translateY(-50%); background: transparent; border: none; cursor: pointer;">
+                        <i id="password-eye" class="fa-regular fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" id="auth-submit-btn" class="brand-gradient-btn w-full py-3 px-4 rounded-xl text-white font-display font-bold text-sm shadow-lg hover:shadow-xl hover:brightness-105 active:scale-[0.99] transition flex items-center justify-center gap-2" style="width: 100%; padding: 0.8rem 1rem;">
+                <span>Đăng nhập vào Thích Thì CÙNG NOTE!</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </form>
+
+        <!-- Nút đăng nhập nhanh tài khoản Demo -->
+        <div class="mt-5 pt-4 border-t border-amber-100 text-center" style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #fef3c7;">
+            <button type="button" onclick="loginWithDemoAccount()" class="brand-outline-btn w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 text-orange-800 border border-amber-300 text-xs font-bold transition flex items-center justify-center gap-2" style="width: 100%; padding: 0.65rem 1rem;">
+                <i class="fa-solid fa-bolt text-amber-500"></i>
+                <span>Dùng nhanh tài khoản Demo (demo / 123)</span>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== MÀN HÌNH 2: KHÔNG GIAN GHI CHÚ CHÍNH ==================== -->
+<section id="app-screen" class="app-shell hidden min-h-screen flex flex-col bg-amber-50/40">
+    <!-- Thanh điều hướng trên cùng (Tông Đỏ - Cam - Vàng) -->
+    <header class="top-brand-bar h-16 bg-gradient-to-r from-red-600 via-orange-500 to-amber-500 text-white shadow-md px-3 sm:px-6 flex items-center justify-between sticky top-0 z-30">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+            <!-- Nút mở danh sách ghi chú trên mobile -->
+            <button type="button" onclick="toggleMobileSidebar()" class="md:hidden p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition" style="background: rgba(255,255,255,0.18); color: #ffffff; border: 1px solid rgba(255,255,255,0.35); border-radius: 0.7rem; padding: 0.45rem 0.65rem; cursor: pointer;" aria-label="Danh sách ghi chú">
+                <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center border border-amber-200/50" style="background: rgba(255,255,255,0.2); border: 1px solid #fde68a; border-radius: 0.75rem; width: 2.25rem; height: 2.25rem;">
+                    <i class="fa-solid fa-fire-flame-curved text-amber-200 text-lg"></i>
+                </div>
+                <div>
+                    <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight block leading-none" style="color: #ffffff;">Thích Thì CÙNG NOTE!</span>
+                    <span class="hidden sm:inline-block text-[11px] text-amber-100 font-medium" style="color: #fef3c7;">AI & Hình ảnh • Tự động lưu</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thông tin người dùng & Nút Đăng xuất -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Nút bật/tắt bảng AI trên màn hình nhỏ/vừa -->
+            <button type="button" onclick="toggleMobileAIPanel()" class="xl:hidden px-3 py-1.5 rounded-xl bg-amber-300/25 hover:bg-amber-300/35 border border-amber-200/60 text-white text-xs font-bold flex items-center gap-1.5 transition" style="background: rgba(251, 191, 36, 0.25); color: #ffffff; border: 1px solid #fde68a; border-radius: 0.75rem; padding: 0.4rem 0.7rem; cursor: pointer;">
+                <i class="fa-solid fa-wand-magic-sparkles text-amber-200"></i>
+                <span>Trợ lý AI</span>
+            </button>
+
+            <div class="hidden sm:flex items-center gap-2 bg-black/15 px-3 py-1.5 rounded-full border border-white/20" style="background: rgba(127, 29, 29, 0.28); border: 1px solid rgba(254, 243, 199, 0.45); border-radius: 9999px; padding: 0.3rem 0.75rem;">
+                <div id="user-avatar" class="w-6 h-6 rounded-full bg-amber-300 text-red-900 font-extrabold text-xs flex items-center justify-center" style="background: #fcd34d; color: #7f1d1d; width: 1.5rem; height: 1.5rem; border-radius: 9999px;">
+                    U
+                </div>
+                <span id="user-display-name" class="text-xs font-semibold text-white max-w-[130px] truncate" style="color: #ffffff;">Người dùng</span>
+            </div>
+
+            <button type="button" onclick="handleLogout()" class="px-3 py-1.5 rounded-xl bg-white text-red-700 hover:bg-amber-100 font-bold text-xs shadow-sm transition flex items-center gap-1.5" style="background: #ffffff; color: #b91c1c; border: 1.5px solid #fcd34d; border-radius: 0.75rem; padding: 0.42rem 0.75rem; cursor: pointer;" title="Đăng xuất khỏi tài khoản">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Đăng xuất</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Lớp phủ tối trên mobile khi mở ngăn kéo -->
+    <div id="mobile-overlay" onclick="closeMobileDrawers()" class="fixed inset-0 bg-black/40 z-20 hidden xl:hidden" style="background: rgba(69, 10, 10, 0.45);"></div>
+
+    <!-- Bố cục 3 cột chính -->
+    <div class="workspace-grid flex-1 flex relative overflow-hidden">
+        <!-- CỘT 1: DANH SÁCH GHI CHÚ & TÌM KIẾM -->
+        <aside id="notes-sidebar" class="notes-sidebar-panel fixed md:static inset-y-0 left-0 top-16 md:top-0 z-20 w-72 sm:w-80 bg-white border-r border-orange-200/80 flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out shadow-xl md:shadow-none">
+            <!-- Nút tạo ghi chú mới & Tìm kiếm -->
+            <div class="p-4 border-b border-orange-100 space-y-3 bg-gradient-to-b from-amber-50/70 to-white" style="background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%); border-bottom: 1.5px solid #fed7aa;">
+                <button type="button" onclick="createNewNote()" class="brand-gradient-btn w-full py-2.5 px-4 rounded-xl text-white font-display font-bold text-sm shadow-md hover:shadow-lg hover:brightness-105 transition flex items-center justify-center gap-2" style="width: 100%; padding: 0.65rem 1rem;">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Tạo ghi chú mới</span>
+                </button>
+
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-orange-400">
+                        <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                    </span>
+                    <input type="text" id="search-input" oninput="renderNotesList()" placeholder="Tìm kiếm ghi chú..." class="w-full pl-9 pr-3 py-2 bg-orange-50/60 border border-orange-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition" style="width: 100%; padding: 0.5rem 0.75rem 0.5rem 2.15rem; background: #fff7ed; border: 1.5px solid #fed7aa; border-radius: 0.75rem;">
+                </div>
+
+                <!-- Quản lý Thư mục ghi chú -->
+                <div class="pt-1">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-800 flex items-center gap-1" style="color: #991b1b;">
+                            <i class="fa-solid fa-folder-tree text-orange-500"></i> Thư mục ghi chú
+                        </span>
+                        <button type="button" onclick="openFolderModal()" class="text-[11px] font-bold text-orange-700 hover:text-red-700 bg-orange-100 hover:bg-amber-200 px-2 py-0.5 rounded-md transition flex items-center gap-1" style="background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; border-radius: 0.4rem; padding: 0.15rem 0.45rem; cursor: pointer;" title="Tạo thư mục mới">
+                            <i class="fa-solid fa-folder-plus"></i> Thêm
+                        </button>
+                    </div>
+                    <div id="folders-list-container" class="flex flex-wrap gap-1.5" style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
+                        <!-- Render thư mục bằng JS -->
+                    </div>
+                </div>
+
+                <!-- Bộ lọc thẻ màu -->
+                <div class="flex items-center gap-1.5 flex-wrap pt-1 border-t border-orange-100" style="display: flex; align-items: center; gap: 0.375rem; flex-wrap: wrap; padding-top: 0.45rem; border-top: 1px solid #ffedd5;">
+                    <button type="button" data-filter="all" onclick="setTagFilter('all')" class="filter-chip px-2.5 py-1 rounded-lg text-[11px] font-bold bg-orange-100 text-orange-800 ring-2 ring-orange-500 transition" style="background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; border-radius: 0.5rem; padding: 0.25rem 0.6rem; cursor: pointer;">
+                        Tất cả
+                    </button>
+                    <button type="button" data-filter="red" onclick="setTagFilter('red')" class="filter-chip px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-100 text-red-700 hover:bg-red-200 transition flex items-center gap-1" style="background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; border-radius: 0.5rem; padding: 0.25rem 0.6rem; cursor: pointer;">
+                        <span class="w-2 h-2 rounded-full bg-red-600" style="display: inline-block; width: 0.45rem; height: 0.45rem; border-radius: 9999px; background: #dc2626;"></span> Đỏ
+                    </button>
+                    <button type="button" data-filter="orange" onclick="setTagFilter('orange')" class="filter-chip px-2.5 py-1 rounded-lg text-[11px] font-bold bg-orange-100 text-orange-700 hover:bg-orange-200 transition flex items-center gap-1" style="background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; border-radius: 0.5rem; padding: 0.25rem 0.6rem; cursor: pointer;">
+                        <span class="w-2 h-2 rounded-full bg-orange-500" style="display: inline-block; width: 0.45rem; height: 0.45rem; border-radius: 9999px; background: #f97316;"></span> Cam
+                    </button>
+                    <button type="button" data-filter="amber" onclick="setTagFilter('amber')" class="filter-chip px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800 hover:bg-amber-200 transition flex items-center gap-1" style="background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; border-radius: 0.5rem; padding: 0.25rem 0.6rem; cursor: pointer;">
+                        <span class="w-2 h-2 rounded-full bg-amber-500" style="display: inline-block; width: 0.45rem; height: 0.45rem; border-radius: 9999px; background: #f59e0b;"></span> Vàng
+                    </button>
+                </div>
+            </div>
+
+            <!-- Danh sách các ghi chú -->
+            <div id="notes-list-container" class="flex-1 overflow-y-auto p-3 space-y-2.5" style="flex: 1; overflow-y: auto; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.6rem;">
+                <!-- Render bằng JS -->
+            </div>
+
+            <!-- Chân cột danh sách -->
+            <div class="p-3 border-t border-orange-100 bg-amber-50/40 flex items-center justify-between text-[11px] text-gray-500" style="background: #fffbeb; border-top: 1px solid #fed7aa; padding: 0.7rem 0.85rem; color: #78350f;">
+                <span id="notes-count-label">0 ghi chú</span>
+                <span id="cloud-status-badge" class="inline-flex items-center gap-1 text-emerald-700 font-semibold" style="color: #047857;">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" style="display: inline-block; width: 0.4rem; height: 0.4rem; border-radius: 9999px; background: #10b981;"></span> Đã lưu tự động
+                </span>
+            </div>
+        </aside>
+
+        <!-- CỘT 2: KHU VỰC SOẠN THẢO GHI CHÚ -->
+        <main class="editor-main-area flex-1 flex flex-col min-w-0 bg-gradient-to-br from-amber-50/30 via-white to-orange-50/30 overflow-y-auto">
+            <!-- Thanh công cụ định dạng & màu thẻ -->
+            <div class="editor-toolbar bg-white/90 backdrop-blur border-b border-orange-200/80 px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-10">
+                <div class="flex items-center flex-wrap gap-1 sm:gap-1.5">
+                    <button type="button" onclick="execFormat('bold')" class="brand-outline-btn px-2.5 py-1.5 rounded-lg hover:bg-orange-100 text-gray-700 font-bold text-xs transition" title="In đậm">
+                        <i class="fa-solid fa-bold"></i>
+                    </button>
+                    <button type="button" onclick="execFormat('italic')" class="brand-outline-btn px-2.5 py-1.5 rounded-lg hover:bg-orange-100 text-gray-700 italic text-xs transition" title="In nghiêng">
+                        <i class="fa-solid fa-italic"></i>
+                    </button>
+                    <button type="button" onclick="execFormat('underline')" class="brand-outline-btn px-2.5 py-1.5 rounded-lg hover:bg-orange-100 text-gray-700 underline text-xs transition" title="Gạch chân">
+                        <i class="fa-solid fa-underline"></i>
+                    </button>
+                    <button type="button" onclick="execFormat('insertUnorderedList')" class="brand-outline-btn px-2.5 py-1.5 rounded-lg hover:bg-orange-100 text-gray-700 text-xs transition" title="Danh sách gạch đầu dòng">
+                        <i class="fa-solid fa-list-ul"></i>
+                    </button>
+                    <button type="button" onclick="insertChecklistItem()" class="brand-outline-btn px-2.5 py-1.5 rounded-lg hover:bg-orange-100 text-gray-700 text-xs transition" title="Chèn mục kiểm tra">
+                        <i class="fa-regular fa-square-check"></i>
+                    </button>
+                    <button type="button" onclick="openTableModal()" class="brand-outline-btn px-2.5 py-1.5 rounded-lg hover:bg-orange-100 text-orange-700 text-xs font-semibold transition flex items-center gap-1" title="Chèn bảng">
+                        <i class="fa-solid fa-table"></i>
+                        <span class="hidden sm:inline">Chèn Bảng</span>
+                    </button>
+                    <button type="button" onclick="triggerInlineImageInsert()" class="brand-outline-btn px-2.5 py-1.5 rounded-lg hover:bg-amber-100 text-red-700 text-xs font-semibold transition flex items-center gap-1" title="Chèn hình ảnh trực tiếp vào vị trí con trỏ văn bản">
+                        <i class="fa-solid fa-file-image text-red-600"></i>
+                        <span class="hidden sm:inline">Chèn Ảnh</span>
+                    </button>
+                    <button type="button" onclick="openScheduleModal()" class="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-red-600 to-amber-500 text-white text-xs font-bold shadow-xs hover:brightness-105 transition flex items-center gap-1" style="background: linear-gradient(90deg, #dc2626, #ea580c, #f59e0b); color: #ffffff; border: none; border-radius: 0.55rem; padding: 0.38rem 0.65rem; cursor: pointer;" title="AI Gợi ý Lịch trình">
+                        <i class="fa-solid fa-calendar-check"></i>
+                        <span class="hidden md:inline">AI Lịch trình</span>
+                    </button>
+
+                    <!-- Chọn màu phân loại ghi chú -->
+                    <div class="flex items-center gap-1 ml-1 pl-2 border-l border-orange-200" style="border-left: 1.5px solid #fed7aa; padding-left: 0.5rem;">
+                        <span class="text-[11px] font-semibold text-gray-500 mr-0.5 hidden sm:inline">Màu:</span>
+                        <button type="button" id="tag-btn-red" onclick="updateCurrentNoteTag('red')" class="w-5 h-5 rounded-full bg-red-600 hover:scale-110 transition ring-offset-1" style="width: 1.25rem; height: 1.25rem; border-radius: 9999px; background: #dc2626; border: 2px solid #ffffff; cursor: pointer;" title="Thẻ Đỏ - Khẩn cấp"></button>
+                        <button type="button" id="tag-btn-orange" onclick="updateCurrentNoteTag('orange')" class="w-5 h-5 rounded-full bg-orange-500 hover:scale-110 transition ring-offset-1" style="width: 1.25rem; height: 1.25rem; border-radius: 9999px; background: #f97316; border: 2px solid #ffffff; cursor: pointer;" title="Thẻ Cam - Công việc"></button>
+                        <button type="button" id="tag-btn-amber" onclick="updateCurrentNoteTag('amber')" class="w-5 h-5 rounded-full bg-amber-400 hover:scale-110 transition ring-offset-1" style="width: 1.25rem; height: 1.25rem; border-radius: 9999px; background: #fbbf24; border: 2px solid #ffffff; cursor: pointer;" title="Thẻ Vàng - Ý tưởng"></button>
+                    </div>
+                </div>
+
+                <!-- Nút Ghim, Sao chép, Xóa -->
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="pin-note-btn" onclick="togglePinCurrentNote()" class="brand-outline-btn px-2.5 py-1.5 rounded-xl bg-white border border-orange-200 text-gray-600 hover:text-amber-600 text-xs transition" title="Ghim ghi chú">
+                        <i class="fa-solid fa-thumbtack"></i>
+                    </button>
+                    <button type="button" onclick="copyCurrentNote()" class="brand-outline-btn px-2.5 py-1.5 rounded-xl bg-white border border-orange-200 text-gray-600 hover:text-orange-600 text-xs transition" title="Sao chép nội dung">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                    <button type="button" onclick="openDeleteModal()" class="px-2.5 py-1.5 rounded-xl bg-red-50 border border-red-200 text-red-600 hover:bg-red-600 hover:text-white text-xs transition" style="background: #fef2f2; color: #dc2626; border: 1.5px solid #fecaca; border-radius: 0.75rem; cursor: pointer;" title="Xóa ghi chú">
+                        <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thanh công cụ Ghi chú bằng Hình ảnh nhanh -->
+            <div class="image-action-bar bg-amber-50/70 border-b border-orange-200/60 px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center flex-wrap gap-2">
+                    <span class="text-xs font-bold text-orange-800 flex items-center gap-1.5 mr-1" style="color: #9a3412;">
+                        <i class="fa-solid fa-camera-retro text-red-600" style="color: #dc2626;"></i> Ghi chú hình ảnh:
+                    </span>
+                    <button type="button" onclick="triggerImageUpload()" class="brand-outline-btn px-3 py-1.5 rounded-lg bg-white hover:bg-orange-100 text-orange-700 border border-orange-200 text-xs font-semibold transition flex items-center gap-1.5 shadow-xs">
+                        <i class="fa-solid fa-image text-orange-500" style="color: #f97316;"></i>
+                        <span>Tải ảnh lên</span>
+                    </button>
+                    <button type="button" onclick="openWebcamModal()" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold transition flex items-center gap-1.5 shadow-xs" style="background: #fef2f2; color: #b91c1c; border: 1.5px solid #fca5a5; border-radius: 0.55rem; cursor: pointer;">
+                        <i class="fa-solid fa-camera text-red-500" style="color: #ef4444;"></i>
+                        <span>Chụp Webcam</span>
+                    </button>
+                    <span class="hidden md:inline-flex items-center gap-1 text-[11px] text-amber-800/80 bg-amber-100/70 px-2.5 py-1 rounded-md" style="background: #fef3c7; color: #92400e; border: 1px solid #fde68a;">
+                        <i class="fa-regular fa-clipboard"></i> Mẹo: Kéo thả ảnh hoặc nhấn <kbd class="font-mono font-bold">Ctrl+V</kbd> để dán ảnh
+                    </span>
+                </div>
+                <input type="file" id="image-file-input" accept="image/*" class="hidden" onchange="handleImageFileSelect(event)">
+                <input type="file" id="inline-image-input" accept="image/*" class="hidden" onchange="handleInlineImageFileSelect(event)">
+            </div>
+
+            <!-- Vùng giấy viết ghi chú (Hỗ trợ kéo thả ảnh trực tiếp) -->
+            <div id="editor-wrapper" ondragover="handleEditorDragOver(event)" ondragleave="handleEditorDragLeave(event)" ondrop="handleEditorDrop(event)" class="flex-1 p-4 sm:p-7 lg:px-10 max-w-4xl w-full mx-auto relative transition-all" style="width: 100%; max-width: 56rem; margin: 0 auto; padding: 1.25rem;">
+                <div class="paper-sheet">
+                    <!-- Lớp phủ khi kéo thả ảnh vào -->
+                    <!-- Huy hiệu trạng thái thẻ, Thư mục & Ngày cập nhật -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="current-tag-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-orange-100 text-orange-700" style="background: #ffedd5; color: #c2410c; border: 1px solid #fdba74;">
+                                <span class="w-2 h-2 rounded-full bg-orange-500" style="display: inline-block; width: 0.45rem; height: 0.45rem; border-radius: 9999px; background: #f97316;"></span> Công việc
+                            </span>
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 border border-amber-300 text-amber-900" style="background: #fffbeb; border: 1px solid #fcd34d; color: #78350f;">
+                                <i class="fa-solid fa-folder-open text-orange-600"></i>
+                                <select id="note-folder-select" onchange="updateCurrentNoteFolder(this.value)" class="bg-transparent text-xs font-bold text-amber-900 outline-none cursor-pointer" style="background: transparent; border: none; color: #78350f; font-weight: 700; cursor: pointer;">
+                                    <!-- Render options bằng JS -->
+                                </select>
+                            </div>
+                        </div>
+                        <span id="current-note-date" class="text-xs text-gray-400 font-medium" style="color: #6b7280;">
+                            Cập nhật vừa xong
+                        </span>
+                    </div>
+
+                    <!-- Tiêu đề ghi chú -->
+                    <input type="text" id="note-title-input" oninput="handleNoteInput()" placeholder="Nhập tiêu đề ghi chú tại đây..." class="w-full font-display font-extrabold text-2xl sm:text-3xl text-gray-900 bg-transparent border-none outline-none placeholder:text-gray-300 mb-4" style="width: 100%; font-size: 1.75rem; font-weight: 800; color: #111827; background: transparent; border: none; outline: none; margin-bottom: 0.85rem;">
+
+                    <div class="h-px bg-gradient-to-r from-red-200 via-orange-200 to-transparent mb-5" style="height: 2px; background: linear-gradient(90deg, #dc2626, #f97316, #fbbf24, transparent); margin-bottom: 1.25rem; border-radius: 9999px;"></div>
+
+                    <!-- Khung hiển thị Hình ảnh đính kèm & Nút AI Vision (OCR / Phân tích) -->
+                    <div id="note-image-container" class="hidden mb-6 bg-white rounded-2xl border border-orange-200 shadow-sm overflow-hidden" style="border: 1.5px solid #fed7aa; border-radius: 1rem; margin-bottom: 1.25rem; overflow: hidden;">
+                        <div class="relative bg-amber-50/40 flex items-center justify-center max-h-[380px] overflow-hidden group" style="background: #fffbeb; padding: 0.5rem;">
+                            <img id="note-image-preview" src="" alt="Hình ảnh ghi chú" class="max-h-[380px] w-auto object-contain mx-auto rounded-lg" style="max-height: 360px; max-width: 100%; display: block; margin: 0 auto; border-radius: 0.5rem;">
+                            <!-- Thanh nút thao tác trên ảnh -->
+                            <div class="absolute top-3 right-3 flex items-center gap-2" style="position: absolute; top: 0.75rem; right: 0.75rem; display: flex; gap: 0.5rem;">
+                                <button type="button" onclick="triggerImageUpload()" class="brand-outline-btn px-3 py-1.5 rounded-xl bg-white/95 hover:bg-orange-50 text-gray-800 border border-orange-200 text-xs font-semibold shadow-md transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-arrows-rotate text-orange-600"></i> Thay ảnh
+                                </button>
+                                <button type="button" onclick="removeCurrentNoteImage()" class="px-3 py-1.5 rounded-xl bg-red-600/95 hover:bg-red-700 text-white text-xs font-semibold shadow-md transition flex items-center gap-1.5" style="background: #dc2626; color: #ffffff; border: none; border-radius: 0.75rem; padding: 0.4rem 0.75rem; cursor: pointer;">
+                                    <i class="fa-solid fa-trash-can"></i> Xóa ảnh
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Thanh kích hoạt AI Vision ngay dưới ảnh -->
+                        <div class="p-3 bg-gradient-to-r from-red-50 via-orange-50 to-amber-50 border-t border-orange-100 flex flex-wrap items-center justify-between gap-2" style="background: linear-gradient(90deg, #fef2f2 0%, #fff7ed 50%, #fffbeb 100%); border-top: 1.5px solid #fed7aa; padding: 0.75rem 1rem;">
+                            <span class="text-xs font-semibold text-orange-900 flex items-center gap-1.5" style="color: #7c2d12;">
+                                <i class="fa-solid fa-eye text-red-600" style="color: #dc2626;"></i> AI Vision đã sẵn sàng đọc nội dung ảnh
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="analyzeImageWithAI('ocr')" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-bold shadow-xs transition flex items-center gap-1.5" style="background: #fef3c7; color: #78350f; border: 1.5px solid #f59e0b; border-radius: 0.75rem; padding: 0.4rem 0.75rem; cursor: pointer;">
+                                    <i class="fa-solid fa-file-lines text-orange-600"></i> Trích xuất chữ (OCR)
+                                </button>
+                                <button type="button" onclick="analyzeImageWithAI('analyze')" class="brand-gradient-btn px-3 py-1.5 rounded-xl text-white text-xs font-bold shadow-sm hover:opacity-95 transition flex items-center gap-1.5" style="padding: 0.42rem 0.8rem;">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> AI Phân tích ảnh
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nội dung soạn thảo -->
+                    <div id="note-editor" contenteditable="true" oninput="handleNoteInput()" data-placeholder="Bắt đầu viết ghi chú, kế hoạch, ý tưởng của bạn... hoặc tải ảnh/dán ảnh để AI trích xuất nội dung tự động!" class="prose max-w-none text-gray-700 leading-relaxed text-base"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- CỘT 3: BẢNG TRỢ LÝ AI THÔNG MINH (GEMINI POWERED) -->
+        <aside id="ai-panel" class="ai-sidebar-panel fixed xl:static inset-y-0 right-0 top-16 xl:top-0 z-20 w-80 sm:w-96 bg-gradient-to-b from-white via-orange-50/40 to-amber-50/50 border-l border-orange-200/80 flex flex-col transform translate-x-full xl:translate-x-0 transition-transform duration-300 ease-in-out shadow-2xl xl:shadow-none">
+            <!-- Header AI -->
+            <div class="ai-header-banner p-4 border-b border-orange-200/70 bg-gradient-to-r from-red-600 via-orange-500 to-amber-500 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center ai-glow" style="background: rgba(255,255,255,0.2); border: 1px solid #fde68a; border-radius: 0.75rem; width: 2.25rem; height: 2.25rem;">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amber-200 text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-display font-bold text-base leading-tight" style="color: #ffffff; margin: 0;">Trợ lý AI Gemini</h2>
+                        <p class="text-[11px] text-amber-100" style="color: #fef3c7; margin: 0;">Phân tích văn bản & hình ảnh tức thì</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeMobileDrawers()" class="xl:hidden text-white/80 hover:text-white p-1.5" style="background: transparent; border: none; color: #ffffff; cursor: pointer;">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Nội dung công cụ AI -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-4" style="flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 1rem;">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-orange-800 mb-2.5 flex items-center gap-1.5" style="color: #9a3412;">
+                        <i class="fa-solid fa-bolt text-amber-500"></i> Thao tác nhanh trên ghi chú
+                    </p>
+                    <div class="grid grid-cols-1 gap-2" style="display: flex; flex-direction: column; gap: 0.55rem;">
+                        <button type="button" onclick="runTextAI('summarize')" class="ai-action-card w-full text-left p-3 rounded-xl bg-white hover:bg-orange-50 border border-orange-200/80 transition flex items-center gap-3 shadow-xs group">
+                            <span class="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center group-hover:scale-105 transition shrink-0" style="background: #fee2e2; color: #dc2626; width: 2rem; height: 2rem; border-radius: 0.5rem;">
+                                <i class="fa-solid fa-compress"></i>
+                            </span>
+                            <div>
+                                <div class="text-xs font-bold text-gray-800">Tóm tắt ý chính</div>
+                                <div class="text-[11px] text-gray-500">Cô đọng nội dung dài thành các gạch đầu dòng</div>
+                            </div>
+                        </button>
+
+                        <button type="button" onclick="runTextAI('continue')" class="ai-action-card w-full text-left p-3 rounded-xl bg-white hover:bg-orange-50 border border-orange-200/80 transition flex items-center gap-3 shadow-xs group">
+                            <span class="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center group-hover:scale-105 transition shrink-0" style="background: #ffedd5; color: #ea580c; width: 2rem; height: 2rem; border-radius: 0.5rem;">
+                                <i class="fa-solid fa-pen-nib"></i>
+                            </span>
+                            <div>
+                                <div class="text-xs font-bold text-gray-800">Viết tiếp & Mở rộng ý tưởng</div>
+                                <div class="text-[11px] text-gray-500">Phát triển chi tiết kế hoạch từ nội dung hiện có</div>
+                            </div>
+                        </button>
+
+                        <button type="button" onclick="openScheduleModal()" class="ai-action-card w-full text-left p-3 rounded-xl bg-gradient-to-r from-red-50 via-orange-50 to-amber-50 hover:from-red-100 hover:to-amber-100 border border-red-300 transition flex items-center gap-3 shadow-xs group" style="background: linear-gradient(90deg, #fef2f2 0%, #fff7ed 50%, #fffbeb 100%); border-color: #f87171;">
+                            <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-red-600 via-orange-500 to-amber-500 text-white flex items-center justify-center group-hover:scale-105 transition shrink-0" style="background: linear-gradient(135deg, #dc2626, #ea580c, #f59e0b); color: #ffffff; width: 2rem; height: 2rem; border-radius: 0.5rem;">
+                                <i class="fa-solid fa-calendar-days"></i>
+                            </span>
+                            <div>
+                                <div class="text-xs font-bold text-red-900" style="color: #7f1d1d;">AI Gợi ý & Lập Lịch trình</div>
+                                <div class="text-[11px] text-orange-800" style="color: #9a3412;">Tạo thời gian biểu chi tiết theo ngày/tuần</div>
+                            </div>
+                        </button>
+
+                        <button type="button" onclick="analyzeImageWithAI('ocr')" class="ai-action-card w-full text-left p-3 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 border border-amber-300 transition flex items-center gap-3 shadow-xs group" style="background: linear-gradient(90deg, #fffbeb 0%, #ffedd5 100%); border-color: #f59e0b;">
+                            <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-red-600 to-amber-500 text-white flex items-center justify-center group-hover:scale-105 transition shrink-0" style="background: linear-gradient(135deg, #dc2626, #f59e0b); color: #ffffff; width: 2rem; height: 2rem; border-radius: 0.5rem;">
+                                <i class="fa-solid fa-image"></i>
+                            </span>
+                            <div>
+                                <div class="text-xs font-bold text-red-900" style="color: #7f1d1d;">AI Đọc & Phân tích hình ảnh</div>
+                                <div class="text-[11px] text-orange-800" style="color: #9a3412;">Chuyển chữ trong ảnh thành văn bản ghi chú</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hỏi đáp tùy chỉnh với AI -->
+                <div class="pt-2 border-t border-orange-200/60" style="border-top: 1.5px solid #fed7aa; padding-top: 0.75rem;">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-orange-800 mb-2" style="color: #9a3412;">
+                        Yêu cầu AI tùy chỉnh
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="text" id="ai-custom-prompt" onkeydown="if(event.key==='Enter') runCustomAI()" placeholder="VD: Dịch sang tiếng Anh, lập bảng..." class="flex-1 px-3 py-2 bg-white border border-orange-200 rounded-xl text-xs focus:ring-2 focus:ring-orange-500 outline-none" style="flex: 1; padding: 0.55rem 0.75rem; background: #ffffff; border: 1.5px solid #fdba74; border-radius: 0.75rem;">
+                        <button type="button" onclick="runCustomAI()" class="brand-gradient-btn px-3.5 py-2 rounded-xl text-white text-xs font-bold hover:opacity-95 shadow-sm transition" style="padding: 0.55rem 0.85rem;">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Khung hiển thị kết quả AI -->
+                <div id="ai-response-box" class="ai-response-card bg-white rounded-2xl border border-orange-200 p-4 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-orange-700 flex items-center gap-1.5" style="color: #c2410c;">
+                            <i class="fa-solid fa-sparkles text-amber-500"></i> Phản hồi từ Gemini AI
+                        </span>
+                        <button type="button" id="insert-ai-btn" onclick="insertAIResultToNote()" class="hidden px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold transition" style="background: #fef3c7; color: #78350f; border: 1px solid #f59e0b; border-radius: 0.5rem; cursor: pointer;">
+                            <i class="fa-solid fa-plus mr-1"></i>Chèn vào ghi chú
+                        </button>
+                    </div>
+                    <div id="ai-loading" class="hidden py-6 text-center space-y-2">
+                        <div class="inline-block w-7 h-7 border-3 border-orange-200 border-t-red-600 rounded-full animate-spin" style="width: 1.75rem; height: 1.75rem; border: 3px solid #fed7aa; border-top-color: #dc2626; border-radius: 9999px;"></div>
+                        <p class="text-xs font-medium text-orange-700" style="color: #c2410c;">AI đang xử lý dữ liệu của bạn...</p>
+                    </div>
+                    <div id="ai-output-content" class="text-xs text-gray-600 leading-relaxed whitespace-pre-line max-h-72 overflow-y-auto" style="color: #374151; max-height: 18rem; overflow-y: auto;">
+                        Xin chào! Hãy chọn một ghi chú hoặc đính kèm hình ảnh, sau đó nhấn các nút phía trên để tôi hỗ trợ bạn tóm tắt, trích xuất chữ viết (OCR) hoặc lên kế hoạch nhé.
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+</section>
+
+<!-- ==================== MODAL CHÈN BẢNG BIỂU ==================== -->
+<div id="table-modal" class="modal-backdrop-layer hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 items-center justify-center p-4">
+    <div class="modal-card-box bg-white rounded-3xl shadow-2xl border border-orange-200 max-w-sm w-full overflow-hidden">
+        <div class="p-4 bg-gradient-to-r from-red-600 via-orange-500 to-amber-500 text-white flex items-center justify-between" style="background: linear-gradient(90deg, #dc2626, #ea580c, #f59e0b);">
+            <h3 class="font-display font-bold text-base flex items-center gap-2" style="color: #ffffff; margin: 0;">
+                <i class="fa-solid fa-table"></i> Chèn bảng vào ghi chú
+            </h3>
+            <button type="button" onclick="closeTableModal()" class="text-white/80 hover:text-white p-1" style="background: transparent; border: none; color: #ffffff; cursor: pointer;">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <div class="p-5 space-y-4" style="padding: 1.25rem;">
+            <div class="grid grid-cols-2 gap-3" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem;">
+                <div>
+                    <label class="block text-xs font-bold text-orange-800 mb-1" style="color: #9a3412;">Số hàng</label>
+                    <input type="number" id="table-rows" value="3" min="1" max="15" class="w-full px-3 py-2 border border-orange-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-orange-500" style="width: 100%; padding: 0.5rem 0.75rem; border: 1.5px solid #fdba74; border-radius: 0.75rem;">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-orange-800 mb-1" style="color: #9a3412;">Số cột</label>
+                    <input type="number" id="table-cols" value="3" min="1" max="8" class="w-full px-3 py-2 border border-orange-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-orange-500" style="width: 100%; padding: 0.5rem 0.75rem; border: 1.5px solid #fdba74; border-radius: 0.75rem;">
+                </div>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
+                <input type="checkbox" id="table-header" checked style="accent-color: #ea580c; width: 1rem; height: 1rem;">
+                <span>Dòng đầu tiên là tiêu đề bảng</span>
+            </label>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeTableModal()" class="brand-outline-btn px-4 py-2 rounded-xl text-xs font-semibold">Hủy</button>
+                <button type="button" onclick="insertCustomTable()" class="brand-gradient-btn px-4 py-2 rounded-xl text-xs font-bold">Chèn bảng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODAL CHỤP WEBCAM ==================== -->
+<div id="webcam-modal" class="modal-backdrop-layer hidden fixed inset-0 bg-black/65 backdrop-blur-xs z-50 items-center justify-center p-4">
+    <div class="modal-card-box bg-white rounded-3xl shadow-2xl border border-orange-200 max-w-md w-full overflow-hidden">
+        <div class="p-4 bg-gradient-to-r from-red-600 via-orange-500 to-amber-500 text-white flex items-center justify-between" style="background: linear-gradient(90deg, #dc2626, #ea580c, #f59e0b);">
+            <h3 class="font-display font-bold text-base flex items-center gap-2" style="color: #ffffff; margin: 0;">
+                <i class="fa-solid fa-camera"></i> Chụp ảnh ghi chú qua Webcam
+            </h3>
+            <button type="button" onclick="closeWebcamModal()" class="text-white/80 hover:text-white p-1" style="background: transparent; border: none; color: #ffffff; cursor: pointer;">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <div class="p-5 space-y-4 text-center" style="padding: 1.25rem;">
+            <div class="rounded-2xl overflow-hidden bg-gray-950 border border-orange-200 aspect-video flex items-center justify-center relative">
+                <video id="webcam-video" autoplay playsinline class="w-full h-full object-cover" style="width: 100%; height: 100%; object-fit: cover;"></video>
+                <canvas id="webcam-canvas" class="hidden"></canvas>
+            </div>
+            <div class="flex items-center justify-center gap-3">
+                <button type="button" onclick="closeWebcamModal()" class="brand-outline-btn px-4 py-2.5 rounded-xl text-xs font-semibold">Đóng</button>
+                <button type="button" onclick="captureWebcamPhoto()" class="brand-gradient-btn px-5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-camera-retro"></i> Chụp &amp; Đính kèm ảnh
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODAL XÁC NHẬN XÓA GHI CHÚ ==================== -->
+<div id="delete-modal" class="modal-backdrop-layer hidden fixed inset-0 bg-black/65 backdrop-blur-xs z-50 items-center justify-center p-4">
+    <div class="modal-card-box bg-white rounded-3xl shadow-2xl border border-red-200 max-w-sm w-full overflow-hidden">
+        <div class="p-4 bg-gradient-to-r from-red-700 to-red-500 text-white flex items-center justify-between" style="background: linear-gradient(90deg, #b91c1c, #dc2626);">
+            <h3 class="font-display font-bold text-base flex items-center gap-2" style="color: #ffffff; margin: 0;">
+                <i class="fa-solid fa-triangle-exclamation"></i> Xác nhận xóa ghi chú
+            </h3>
+            <button type="button" onclick="closeDeleteModal()" class="text-white/80 hover:text-white p-1" style="background: transparent; border: none; color: #ffffff; cursor: pointer;">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <div class="p-5 space-y-4" style="padding: 1.25rem;">
+            <p class="text-sm text-gray-600" style="margin: 0; color: #4b5563;">Bạn có chắc chắn muốn xóa ghi chú này không? Hành động này không thể hoàn tác.</p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeDeleteModal()" class="brand-outline-btn px-4 py-2 rounded-xl text-xs font-semibold">Hủy</button>
+                <button type="button" onclick="confirmDeleteNote()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition" style="background: #dc2626; color: #ffffff; border: none; border-radius: 0.75rem; cursor: pointer;">Xóa ngay</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODAL TẠO THƯ MỤC MỚI ==================== -->
+<div id="folder-modal" class="modal-backdrop-layer hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 items-center justify-center p-4">
+    <div class="modal-card-box bg-white rounded-3xl shadow-2xl border border-orange-200 max-w-sm w-full overflow-hidden">
+        <div class="p-4 bg-gradient-to-r from-red-600 via-orange-500 to-amber-500 text-white flex items-center justify-between" style="background: linear-gradient(90deg, #dc2626, #ea580c, #f59e0b);">
+            <h3 class="font-display font-bold text-base flex items-center gap-2" style="color: #ffffff; margin: 0;">
+                <i class="fa-solid fa-folder-plus"></i> Tạo thư mục mới
+            </h3>
+            <button type="button" onclick="closeFolderModal()" class="text-white/80 hover:text-white p-1" style="background: transparent; border: none; color: #ffffff; cursor: pointer;">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <div class="p-5 space-y-4" style="padding: 1.25rem;">
+            <div>
+                <label class="block text-xs font-bold text-orange-800 mb-1.5" style="color: #9a3412;">Tên thư mục</label>
+                <input type="text" id="new-folder-name" onkeydown="if(event.key==='Enter') confirmCreateFolder()" placeholder="Ví dụ: Dự án Marketing, Tài liệu học..." class="w-full px-3.5 py-2.5 border border-orange-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-orange-500" style="width: 100%; padding: 0.6rem 0.85rem; border: 1.5px solid #fdba74; border-radius: 0.75rem;">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeFolderModal()" class="brand-outline-btn px-4 py-2 rounded-xl text-xs font-semibold">Hủy</button>
+                <button type="button" onclick="confirmCreateFolder()" class="brand-gradient-btn px-4 py-2 rounded-xl text-xs font-bold">Tạo thư mục</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODAL AI GỢI Ý LỊCH TRÌNH ==================== -->
+<div id="schedule-modal" class="modal-backdrop-layer hidden fixed inset-0 bg-black/65 backdrop-blur-xs z-50 items-center justify-center p-4">
+    <div class="modal-card-box bg-white rounded-3xl shadow-2xl border border-amber-300 max-w-md w-full overflow-hidden">
+        <div class="p-4 bg-gradient-to-r from-red-600 via-orange-500 to-amber-500 text-white flex items-center justify-between" style="background: linear-gradient(90deg, #dc2626, #ea580c, #f59e0b);">
+            <h3 class="font-display font-bold text-base flex items-center gap-2" style="color: #ffffff; margin: 0;">
+                <i class="fa-solid fa-calendar-check text-amber-200"></i> AI Gợi ý & Lập Lịch trình
+            </h3>
+            <button type="button" onclick="closeScheduleModal()" class="text-white/80 hover:text-white p-1" style="background: transparent; border: none; color: #ffffff; cursor: pointer;">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <div class="p-5 space-y-4" style="padding: 1.25rem;">
+            <div>
+                <label class="block text-xs font-bold text-orange-900 mb-1.5" style="color: #7c2d12;">Mục tiêu hoặc công việc cần xếp lịch</label>
+                <textarea id="schedule-goal-input" rows="3" placeholder="VD: Lập lịch trình 1 ngày làm việc hiệu quả cho dự án ra mắt sản phẩm, hoặc dựa trên nội dung ghi chú hiện tại..." class="w-full px-3.5 py-2.5 bg-amber-50/50 border border-orange-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-orange-500" style="width: 100%; padding: 0.65rem 0.85rem; background: #fffbeb; border: 1.5px solid #fdba74; border-radius: 0.75rem;"></textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-3" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem;">
+                <div>
+                    <label class="block text-xs font-bold text-orange-800 mb-1" style="color: #9a3412;">Khung thời gian</label>
+                    <select id="schedule-timeframe" class="w-full px-3 py-2 border border-orange-200 rounded-xl text-xs bg-white outline-none" style="width: 100%; padding: 0.5rem 0.65rem; border: 1.5px solid #fdba74; border-radius: 0.75rem; background: #ffffff;">
+                        <option value="Trong 1 ngày (Sáng - Chiều - Tối)">Trong 1 ngày (Chi tiết giờ)</option>
+                        <option value="Kế hoạch 3 ngày tập trung">Kế hoạch 3 ngày</option>
+                        <option value="Lịch trình cả tuần (Thứ 2 - Chủ nhật)">Lịch trình cả tuần</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-orange-800 mb-1" style="color: #9a3412;">Định dạng xuất</label>
+                    <select id="schedule-format" class="w-full px-3 py-2 border border-orange-200 rounded-xl text-xs bg-white outline-none" style="width: 100%; padding: 0.5rem 0.65rem; border: 1.5px solid #fdba74; border-radius: 0.75rem; background: #ffffff;">
+                        <option value="table">Bảng lịch trình trực quan</option>
+                        <option value="list">Danh sách mốc thời gian</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex items-center justify-between pt-2 gap-2">
+                <button type="button" onclick="closeScheduleModal()" class="brand-outline-btn px-4 py-2 rounded-xl text-xs font-semibold">Đóng</button>
+                <button type="button" onclick="generateAISchedule()" class="brand-gradient-btn px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Tạo lịch trình ngay
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== JAVASCRIPT XỬ LÝ LOGIC ỨNG DỤNG & GEMINI AI ==================== -->
+<script>
+    // Cấu hình & Biến trạng thái ứng dụng
+    const STORAGE_USERS_KEY = 'ghichucuatoi_users_v1';
+    const STORAGE_SESSION_KEY = 'ghichucuatoi_session_v1';
+    const STORAGE_NOTES_PREFIX = 'ghichucuatoi_notes_';
+    const STORAGE_FOLDERS_PREFIX = 'ghichucuatoi_folders_';
+    const apiKey = ""; // Khóa API Gemini được môi trường tự động cung cấp
+
+    let currentUser = null;
+    let authMode = 'login';
+    let folders = [];
+    let currentFolderId = 'all';
+    let notes = [];
+    let activeNoteId = null;
+    let currentFilter = 'all';
+    let lastAIResultText = '';
+    let lastAIResultIsHtml = false;
+    let webcamStream = null;
+    let saveTimer = null;
+
+    // Khởi tạo ứng dụng khi tải trang
+    window.addEventListener('DOMContentLoaded', () => {
+        initDefaultDemoUser();
+        checkSavedSession();
+        setupPasteImageListener();
+    });
+
+    // Tạo tài khoản demo mặc định nếu chưa có
+    function initDefaultDemoUser() {
+        const users = getUsers();
+        if (!users['demo']) {
+            users['demo'] = {
+                username: 'demo',
+                password: '123',
+                fullName: 'Người dùng Demo'
+            };
+            localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+        }
+    }
+
+    function getUsers() {
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_USERS_KEY)) || {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function checkSavedSession() {
+        const savedUsername = localStorage.getItem(STORAGE_SESSION_KEY);
+        const users = getUsers();
+        if (savedUsername && users[savedUsername]) {
+            loginSuccess(users[savedUsername]);
+        } else {
+            showAuthScreen();
+        }
+    }
+
+    // ==================== XÁC THỰC ĐĂNG NHẬP / ĐĂNG KÝ / ĐĂNG XUẤT ====================
+    function switchAuthTab(mode) {
+        authMode = mode;
+        const tabLogin = document.getElementById('tab-login');
+        const tabRegister = document.getElementById('tab-register');
+        const fullnameGroup = document.getElementById('fullname-group');
+        const submitBtn = document.getElementById('auth-submit-btn');
+        const errorBox = document.getElementById('auth-error-msg');
+
+        errorBox.classList.add('hidden');
+
+        if (mode === 'login') {
+            tabLogin.className = 'py-2 text-sm font-semibold rounded-lg bg-white text-red-600 shadow-sm transition';
+            tabLogin.style.background = '#ffffff';
+            tabLogin.style.color = '#dc2626';
+
+            tabRegister.className = 'py-2 text-sm font-semibold rounded-lg text-gray-600 hover:text-orange-600 transition';
+            tabRegister.style.background = 'transparent';
+            tabRegister.style.color = '#4b5563';
+
+            fullnameGroup.classList.add('hidden');
+            submitBtn.innerHTML = '<span>Đăng nhập vào thích thì ghi chú</span><i class="fa-solid fa-arrow-right"></i>';
+        } else {
+            tabRegister.className = 'py-2 text-sm font-semibold rounded-lg bg-white text-orange-600 shadow-sm transition';
+            tabRegister.style.background = '#ffffff';
+            tabRegister.style.color = '#ea580c';
+
+            tabLogin.className = 'py-2 text-sm font-semibold rounded-lg text-gray-600 hover:text-red-600 transition';
+            tabLogin.style.background = 'transparent';
+            tabLogin.style.color = '#4b5563';
+
+            fullnameGroup.classList.remove('hidden');
+            submitBtn.innerHTML = '<span>Tạo tài khoản & Bắt đầu</span><i class="fa-solid fa-sparkles"></i>';
+        }
+    }
+
+    function togglePasswordVisibility() {
+        const pwdInput = document.getElementById('auth-password');
+        const eyeIcon = document.getElementById('password-eye');
+        if (pwdInput.type === 'password') {
+            pwdInput.type = 'text';
+            eyeIcon.className = 'fa-regular fa-eye-slash';
+        } else {
+            pwdInput.type = 'password';
+            eyeIcon.className = 'fa-regular fa-eye';
+        }
+    }
+
+    function showAuthError(message) {
+        const errorBox = document.getElementById('auth-error-msg');
+        const errorText = document.getElementById('auth-error-text');
+        errorText.textContent = message;
+        errorBox.classList.remove('hidden');
+    }
+
+    function handleAuthSubmit(event) {
+        event.preventDefault();
+        const username = document.getElementById('auth-username').value.trim().toLowerCase();
+        const password = document.getElementById('auth-password').value.trim();
+        const fullName = document.getElementById('auth-fullname').value.trim();
+        const users = getUsers();
+
+        if (!username || !password) {
+            showAuthError('Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.');
+            return;
+        }
+
+        if (authMode === 'login') {
+            const user = users[username];
+            if (!user || user.password !== password) {
+                showAuthError('Tên đăng nhập hoặc mật khẩu không chính xác.');
+                return;
+            }
+            loginSuccess(user);
+            showToast(`Chào mừng ${user.fullName || user.username} quay trở lại!`, 'success');
+        } else {
+            if (users[username]) {
+                showAuthError('Tên đăng nhập này đã tồn tại. Vui lòng chọn tên khác.');
+                return;
+            }
+            const newUser = {
+                username,
+                password,
+                fullName: fullName || username
+            };
+            users[username] = newUser;
+            localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+            loginSuccess(newUser);
+            showToast('Đăng ký thành công! Không gian ghi chú đã sẵn sàng.', 'success');
+        }
+    }
+
+    function loginWithDemoAccount() {
+        initDefaultDemoUser();
+        const users = getUsers();
+        loginSuccess(users['demo']);
+        showToast('Đã đăng nhập bằng tài khoản Demo!', 'success');
+    }
+
+    function loginSuccess(user) {
+        currentUser = user;
+        localStorage.setItem(STORAGE_SESSION_KEY, user.username);
+
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('app-screen').classList.remove('hidden');
+
+        const displayName = user.fullName || user.username;
+        document.getElementById('user-display-name').textContent = displayName;
+        document.getElementById('user-avatar').textContent = displayName.charAt(0).toUpperCase();
+
+        loadUserNotes();
+    }
+
+    function handleLogout() {
+        closeWebcamModal();
+        closeMobileDrawers();
+        currentUser = null;
+        folders = [];
+        currentFolderId = 'all';
+        notes = [];
+        activeNoteId = null;
+        localStorage.removeItem(STORAGE_SESSION_KEY);
+        showAuthScreen();
+        showToast('Đã đăng xuất khỏi tài khoản.', 'info');
+    }
+
+    // ==================== QUẢN LÝ THƯ MỤC & GHI CHÚ ====================
+    function getFoldersStorageKey() {
+        return `${STORAGE_FOLDERS_PREFIX}${currentUser.username}`;
+    }
+
+    function getNotesStorageKey() {
+        return `${STORAGE_NOTES_PREFIX}${currentUser.username}`;
+    }
+
+    function loadUserFolders() {
+        const defaultFolders = [
+            { id: 'folder_work', name: 'Công việc & Dự án', icon: 'fa-briefcase' },
+            { id: 'folder_study', name: 'Học tập & Nghiên cứu', icon: 'fa-graduation-cap' },
+            { id: 'folder_personal', name: 'Kế hoạch Cá nhân', icon: 'fa-heart' }
+        ];
+        try {
+            const raw = localStorage.getItem(getFoldersStorageKey());
+            folders = raw ? JSON.parse(raw) : defaultFolders;
+        } catch (e) {
+            folders = defaultFolders;
+        }
+        if (!Array.isArray(folders) || folders.length === 0) {
+            folders = defaultFolders;
+        }
+        saveUserFolders();
+        renderFoldersUI();
+    }
+
+    function saveUserFolders() {
+        if (!currentUser) return;
+        localStorage.setItem(getFoldersStorageKey(), JSON.stringify(folders));
+    }
+
+    function selectFolder(folderId) {
+        currentFolderId = folderId;
+        renderFoldersUI();
+        renderNotesList();
+    }
+
+    function renderFoldersUI() {
+        const container = document.getElementById('folders-list-container');
+        const folderSelect = document.getElementById('note-folder-select');
+
+        const allCount = notes.length;
+        const folderItems = [
+            { id: 'all', name: `Tất cả (${allCount})`, icon: 'fa-layer-group' },
+            ...folders.map(f => {
+                const count = notes.filter(n => n.folderId === f.id).length;
+                return { id: f.id, name: `${f.name} (${count})`, icon: f.icon || 'fa-folder' };
+            })
+        ];
+
+        container.innerHTML = folderItems.map(item => {
+            const active = currentFolderId === item.id;
+            const styleStr = active
+                ? 'background: linear-gradient(90deg, #dc2626, #ea580c); color: #ffffff; border: 1px solid #b91c1c; border-radius: 0.55rem; padding: 0.28rem 0.6rem; font-size: 0.7rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;'
+                : 'background: #fffbeb; color: #7c2d12; border: 1px solid #fde68a; border-radius: 0.55rem; padding: 0.28rem 0.6rem; font-size: 0.7rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;';
+            return `
+                <button type="button" onclick="selectFolder('${item.id}')" style="${styleStr}">
+                    <i class="fa-solid ${item.icon}"></i>
+                    <span>${escapeHtml(item.name)}</span>
+                </button>
+            `;
+        }).join('');
+
+        if (folderSelect) {
+            folderSelect.innerHTML = folders.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('');
+            const activeNote = getActiveNote();
+            if (activeNote && activeNote.folderId) {
+                folderSelect.value = activeNote.folderId;
+            }
+        }
+    }
+
+    function openFolderModal() {
+        const modal = document.getElementById('folder-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        const input = document.getElementById('new-folder-name');
+        input.value = '';
+        setTimeout(() => input.focus(), 50);
+    }
+
+    function closeFolderModal() {
+        const modal = document.getElementById('folder-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    function confirmCreateFolder() {
+        const name = document.getElementById('new-folder-name').value.trim();
+        if (!name) {
+            showToast('Vui lòng nhập tên thư mục.', 'info');
+            return;
+        }
+        const newFolder = {
+            id: 'folder_' + Date.now(),
+            name: name,
+            icon: 'fa-folder-open'
+        };
+        folders.push(newFolder);
+        saveUserFolders();
+        closeFolderModal();
+        selectFolder(newFolder.id);
+        showToast(`Đã tạo thư mục "${name}"!`, 'success');
+    }
+
+    function updateCurrentNoteFolder(folderId) {
+        const note = getActiveNote();
+        if (!note) return;
+        note.folderId = folderId;
+        note.updatedAt = Date.now();
+        saveUserNotes();
+        renderFoldersUI();
+        renderNotesList();
+        showToast('Đã chuyển ghi chú sang thư mục mới.', 'info');
+    }
+
+    function loadUserNotes() {
+        loadUserFolders();
+        try {
+            const raw = localStorage.getItem(getNotesStorageKey());
+            notes = raw ? JSON.parse(raw) : [];
+        } catch (e) {
+            notes = [];
+        }
+
+        if (!Array.isArray(notes) || notes.length === 0) {
+            notes = [
+                {
+                    id: 'note_' + Date.now(),
+                    folderId: 'folder_work',
+                    title: 'Kế hoạch Triển khai Dự án & Lịch trình Tuần 🔥',
+                    content: '<p>Dưới đây là bảng phân công công việc mẫu trong thư mục <b>Công việc &amp; Dự án</b>. Bạn có thể chỉnh sửa trực tiếp vào từng ô hoặc dùng nút <b>Chèn Ảnh</b> / <b>AI Lịch trình</b> phía trên:</p>' +
+                        '<table><tr><th>Thời gian</th><th>Hạng mục công việc</th><th>Trạng thái</th></tr>' +
+                        '<tr><td>08:30 - 10:00</td><td>Họp khởi động &amp; rà soát tài liệu hình ảnh</td><td>Hoàn thành</td></tr>' +
+                        '<tr><td>10:15 - 11:45</td><td>Tổng hợp số liệu &amp; tạo ghi chú chi tiết</td><td>Đang thực hiện</td></tr>' +
+                        '<tr><td>14:00 - 16:30</td><td>Dùng AI Gemini gợi ý lịch trình tuần tiếp theo</td><td>Sắp tới</td></tr></table>' +
+                        '<p><i>Mẹo: Nhấn nút <b>Chèn Ảnh</b> trên thanh công cụ để chèn hình minh họa ngay dưới bảng này!</i></p>',
+                    tag: 'orange',
+                    pinned: true,
+                    image: '',
+                    updatedAt: Date.now()
+                },
+                {
+                    id: 'note_' + (Date.now() + 1),
+                    folderId: 'folder_study',
+                    title: 'Ghi chú Học tập & Trích xuất Tài liệu Ảnh',
+                    content: '<ul><li>Chụp ảnh trang sách hoặc slide bài giảng bằng nút <b>Chụp Webcam</b> hoặc <b>Tải ảnh lên</b>.</li><li>Nhấn <b>Trích xuất chữ (OCR)</b> để AI chuyển đổi hình ảnh thành văn bản có thể chỉnh sửa.</li></ul>',
+                    tag: 'amber',
+                    pinned: false,
+                    image: '',
+                    updatedAt: Date.now() - 3600000
+                }
+            ];
+            saveUserNotes();
+        }
+
+        activeNoteId = notes[0].id;
+        renderFoldersUI();
+        renderNotesList();
+        loadActiveNoteToEditor();
+    }
+
+    function saveUserNotes() {
+        if (!currentUser) return;
+        try {
+            localStorage.setItem(getNotesStorageKey(), JSON.stringify(notes));
+            const badge = document.getElementById('cloud-status-badge');
+            if (badge) {
+                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500" style="display:inline-block;width:0.4rem;height:0.4rem;border-radius:9999px;background:#10b981;"></span> Đã lưu tự động';
+            }
+        } catch (e) {
+            showToast('Bộ nhớ trình duyệt gần đầy, hãy xóa bớt ảnh cũ nếu cần.', 'error');
+        }
+    }
+
+    function createNewNote() {
+        const targetFolderId = currentFolderId !== 'all' ? currentFolderId : (folders[0]?.id || 'folder_work');
+        const newNote = {
+            id: 'note_' + Date.now(),
+            folderId: targetFolderId,
+            title: '',
+            content: '',
+            tag: 'amber',
+            pinned: false,
+            image: '',
+            updatedAt: Date.now()
+        };
+        notes.unshift(newNote);
+        activeNoteId = newNote.id;
+        saveUserNotes();
+        renderFoldersUI();
+        renderNotesList();
+        loadActiveNoteToEditor();
+        document.getElementById('note-title-input').focus();
+        closeMobileDrawers();
+        showToast('Đã tạo ghi chú mới trong thư mục!', 'success');
+    }
+
+    function showAuthScreen() {
+        document.getElementById('app-screen').classList.add('hidden');
+        document.getElementById('auth-screen').classList.remove('hidden');
+    }
+
+    function selectNote(id) {
+        activeNoteId = id;
+        renderNotesList();
+        loadActiveNoteToEditor();
+    }
+
+    function getActiveNote() {
+        return notes.find(n => n.id === activeNoteId) || null;
+    }
+
+    function loadActiveNoteToEditor() {
+        const note = getActiveNote();
+        const titleInput = document.getElementById('note-title-input');
+        const editor = document.getElementById('note-editor');
+        const dateLabel = document.getElementById('current-note-date');
+        const pinBtn = document.getElementById('pin-note-btn');
+
+        if (!note) {
+            titleInput.value = '';
+            editor.innerHTML = '';
+            updateImagePreviewUI('');
+            return;
+        }
+
+        titleInput.value = note.title || '';
+        editor.innerHTML = note.content || '';
+        dateLabel.textContent = 'Cập nhật: ' + formatDate(note.updatedAt);
+        updateTagBadgeUI(note.tag || 'orange');
+        updateImagePreviewUI(note.image || '');
+
+        const folderSelect = document.getElementById('note-folder-select');
+        if (folderSelect) {
+            folderSelect.value = note.folderId || (folders[0]?.id || 'folder_work');
+        }
+
+        if (note.pinned) {
+            pinBtn.classList.add('bg-amber-100', 'text-amber-700', 'border-amber-400');
+            pinBtn.style.background = '#fef3c7';
+            pinBtn.style.color = '#b45309';
+        } else {
+            pinBtn.classList.remove('bg-amber-100', 'text-amber-700', 'border-amber-400');
+            pinBtn.style.background = '#ffffff';
+            pinBtn.style.color = '#4b5563';
+        }
+    }
+
+    function handleNoteInput() {
+        const note = getActiveNote();
+        if (!note) return;
+
+        note.title = document.getElementById('note-title-input').value;
+        note.content = document.getElementById('note-editor').innerHTML;
+        note.updatedAt = Date.now();
+        document.getElementById('current-note-date').textContent = 'Cập nhật: ' + formatDate(note.updatedAt);
+
+        const badge = document.getElementById('cloud-status-badge');
+        if (badge) {
+            badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500" style="display:inline-block;width:0.4rem;height:0.4rem;border-radius:9999px;background:#f59e0b;"></span> Đang lưu...';
+        }
+
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+            saveUserNotes();
+            renderNotesList();
+        }, 300);
+    }
+
+    function setTagFilter(filter) {
+        currentFilter = filter;
+        document.querySelectorAll('.filter-chip').forEach(btn => {
+            if (btn.dataset.filter === filter) {
+                btn.classList.add('ring-2', 'ring-orange-500');
+                btn.style.boxShadow = '0 0 0 2px #f97316';
+            } else {
+                btn.classList.remove('ring-2', 'ring-orange-500');
+                btn.style.boxShadow = 'none';
+            }
+        });
+        renderNotesList();
+    }
+
+    function updateCurrentNoteTag(tag) {
+        const note = getActiveNote();
+        if (!note) return;
+        note.tag = tag;
+        note.updatedAt = Date.now();
+        updateTagBadgeUI(tag);
+        saveUserNotes();
+        renderNotesList();
+    }
+
+    function updateTagBadgeUI(tag) {
+        const badge = document.getElementById('current-tag-badge');
+        const map = {
+            red: {
+                label: 'Khẩn cấp (Đỏ)',
+                bg: '#fee2e2',
+                color: '#b91c1c',
+                border: '#fca5a5',
+                dot: '#dc2626'
+            },
+            orange: {
+                label: 'Công việc (Cam)',
+                bg: '#ffedd5',
+                color: '#c2410c',
+                border: '#fdba74',
+                dot: '#f97316'
+            },
+            amber: {
+                label: 'Ý tưởng (Vàng)',
+                bg: '#fef3c7',
+                color: '#92400e',
+                border: '#fcd34d',
+                dot: '#f59e0b'
+            }
+        };
+        const cfg = map[tag] || map.orange;
+        badge.style.background = cfg.bg;
+        badge.style.color = cfg.color;
+        badge.style.border = `1px solid ${cfg.border}`;
+        badge.innerHTML = `<span style="display:inline-block;width:0.45rem;height:0.45rem;border-radius:9999px;background:${cfg.dot};"></span> ${cfg.label}`;
+    }
+
+    function togglePinCurrentNote() {
+        const note = getActiveNote();
+        if (!note) return;
+        note.pinned = !note.pinned;
+        saveUserNotes();
+        renderNotesList();
+        loadActiveNoteToEditor();
+        showToast(note.pinned ? 'Đã ghim ghi chú lên đầu!' : 'Đã bỏ ghim ghi chú.', 'info');
+    }
+
+    function copyCurrentNote() {
+        const note = getActiveNote();
+        if (!note) return;
+        const plainText = `${note.title || 'Ghi chú'}\n\n${stripHtml(note.content)}`;
+        const tempArea = document.createElement('textarea');
+        tempArea.value = plainText;
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempArea);
+        showToast('Đã sao chép nội dung ghi chú!', 'success');
+    }
+
+    function openDeleteModal() {
+        if (!getActiveNote()) return;
+        const modal = document.getElementById('delete-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeDeleteModal() {
+        const modal = document.getElementById('delete-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    function confirmDeleteNote() {
+        if (!activeNoteId) return;
+        notes = notes.filter(n => n.id !== activeNoteId);
+        closeDeleteModal();
+
+        if (notes.length === 0) {
+            createNewNote();
+            return;
+        }
+
+        activeNoteId = notes[0].id;
+        saveUserNotes();
+        renderNotesList();
+        loadActiveNoteToEditor();
+        showToast('Đã xóa ghi chú.', 'info');
+    }
+
+    function renderNotesList() {
+        const container = document.getElementById('notes-list-container');
+        const countLabel = document.getElementById('notes-count-label');
+        const keyword = (document.getElementById('search-input').value || '').trim().toLowerCase();
+
+        const filtered = notes
+            .filter(note => {
+                const matchFolder = currentFolderId === 'all' || (note.folderId || 'folder_work') === currentFolderId;
+                const matchTag = currentFilter === 'all' || (note.tag || 'orange') === currentFilter;
+                const haystack = `${note.title} ${stripHtml(note.content)}`.toLowerCase();
+                const matchSearch = !keyword || haystack.includes(keyword);
+                return matchFolder && matchTag && matchSearch;
+            })
+            .sort((a, b) => {
+                if (a.pinned && !b.pinned) return -1;
+                if (!a.pinned && b.pinned) return 1;
+                return (b.updatedAt || 0) - (a.updatedAt || 0);
+            });
+
+        countLabel.textContent = `${filtered.length} ghi chú`;
+
+        if (filtered.length === 0) {
+            container.innerHTML = `
+                <div class="text-center py-10 px-4 text-gray-400" style="text-align: center; padding: 2.5rem 1rem; color: #9ca3af;">
+                    <i class="fa-regular fa-note-sticky text-3xl text-orange-300 mb-2"></i>
+                    <p class="text-xs font-medium">Không tìm thấy ghi chú phù hợp.</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = filtered.map(note => {
+            const isActive = note.id === activeNoteId;
+            const folderObj = folders.find(f => f.id === note.folderId);
+            const folderBadge = folderObj ? `<span style="background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;padding:0.1rem 0.45rem;border-radius:0.4rem;font-size:0.62rem;font-weight:700;"><i class="fa-regular fa-folder mr-1"></i>${escapeHtml(folderObj.name)}</span>` : '';
+            const previewText = stripHtml(note.content) || (note.image ? 'Ghi chú đính kèm hình ảnh' : 'Chưa có nội dung...');
+            const titleText = note.title.trim() || 'Ghi chú chưa đặt tên';
+            const imgThumb = note.image ? `
+                <div class="mt-2 rounded-lg overflow-hidden border border-orange-100 h-20 bg-gray-100 relative" style="margin-top: 0.5rem; border-radius: 0.5rem; overflow: hidden; border: 1px solid #fed7aa; height: 5rem; background: #fffbeb; position: relative;">
+                    <img src="${note.image}" alt="Ảnh xem trước" class="w-full h-full object-cover" style="width: 100%; height: 100%; object-fit: cover;">
+                    <span class="absolute bottom-1 right-1 bg-black/65 text-white text-[10px] px-1.5 py-0.5 rounded flex items-center gap-1" style="position: absolute; bottom: 0.25rem; right: 0.25rem; background: rgba(127, 29, 29, 0.8); color: #fef3c7; font-size: 0.625rem; padding: 0.15rem 0.4rem; border-radius: 0.35rem;">
+                        <i class="fa-solid fa-image"></i> Ảnh
+                    </span>
+                </div>
+            ` : '';
+
+            return `
+                <div onclick="selectNote('${note.id}'); closeMobileDrawers();" class="note-card-item tag-${note.tag || 'orange'} ${isActive ? 'is-active' : ''}">
+                    <div class="flex items-start justify-between gap-2">
+                        <h4 class="font-display font-bold text-sm text-gray-900 line-clamp-1" style="margin: 0; font-size: 0.875rem; font-weight: 700; color: #111827;">${escapeHtml(titleText)}</h4>
+                        ${note.pinned ? '<i class="fa-solid fa-thumbtack text-amber-500 text-xs shrink-0 mt-0.5" style="color: #d97706;"></i>' : ''}
+                    </div>
+                    <div class="mt-1">${folderBadge}</div>
+                    <p class="text-xs text-gray-500 line-clamp-2 mt-1" style="margin: 0.3rem 0 0; font-size: 0.75rem; color: #4b5563;">${escapeHtml(previewText)}</p>
+                    ${imgThumb}
+                    <div class="flex items-center justify-between mt-2.5 text-[10px] text-gray-400 font-medium" style="margin-top: 0.6rem; font-size: 0.65rem; color: #6b7280;">
+                        <span>${formatDate(note.updatedAt)}</span>
+                        ${note.image ? '<span class="text-orange-600 font-semibold" style="color: #ea580c; font-weight: 600;"><i class="fa-solid fa-camera mr-0.5"></i>Có ảnh</span>' : ''}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // ==================== ĐỊNH DẠNG VĂN BẢN & CHÈN BẢNG ====================
+    function execFormat(command) {
+        document.getElementById('note-editor').focus();
+        document.execCommand(command, false, null);
+        handleNoteInput();
+    }
+
+    function insertChecklistItem() {
+        const editor = document.getElementById('note-editor');
+        editor.focus();
+        const itemHtml = '<div style="display:flex;align-items:center;gap:8px;margin:4px 0;"><input type="checkbox" style="accent-color:#ea580c;width:15px;height:15px;"><span>Mục công việc mới...</span></div>';
+        document.execCommand('insertHTML', false, itemHtml);
+        handleNoteInput();
+    }
+
+    function openTableModal() {
+        const modal = document.getElementById('table-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeTableModal() {
+        const modal = document.getElementById('table-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    function insertCustomTable() {
+        const rows = Math.min(15, Math.max(1, parseInt(document.getElementById('table-rows').value, 10) || 3));
+        const cols = Math.min(8, Math.max(1, parseInt(document.getElementById('table-cols').value, 10) || 3));
+        const hasHeader = document.getElementById('table-header').checked;
+
+        let html = '<table>';
+        for (let r = 0; r < rows; r++) {
+            html += '<tr>';
+            for (let c = 0; c < cols; c++) {
+                if (r === 0 && hasHeader) {
+                    html += `<th>Cột ${c + 1}</th>`;
+                } else {
+                    html += `<td>Ô ${r + (hasHeader ? 0 : 1)}.${c + 1}</td>`;
+                }
+            }
+            html += '</tr>';
+        }
+        html += '</table><p><br></p>';
+
+        const editor = document.getElementById('note-editor');
+        editor.focus();
+        document.execCommand('insertHTML', false, html);
+        closeTableModal();
+        handleNoteInput();
+        showToast(`Đã chèn bảng ${rows}x${cols} vào ghi chú!`, 'success');
+    }
+
+    // ==================== GHI CHÚ BẰNG HÌNH ẢNH (TẢI LÊN, CHÈN NỘI DUNG, KÉO THẢ, PASTE, WEBCAM) ====================
+    function triggerImageUpload() {
+        document.getElementById('image-file-input').click();
+    }
+
+    function triggerInlineImageInsert() {
+        document.getElementById('inline-image-input').click();
+    }
+
+    function handleInlineImageFileSelect(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        compressImageFile(file, (compressedDataUrl) => {
+            const editor = document.getElementById('note-editor');
+            editor.focus();
+            const imgHtml = `<figure style="margin:14px 0;padding:8px;background:#fffbeb;border:1.5px solid #fdba74;border-radius:12px;text-align:center;"><img src="${compressedDataUrl}" alt="Hình ảnh minh họa" style="max-width:100%;max-height:340px;border-radius:8px;display:inline-block;"><figcaption style="font-size:12px;color:#9a3412;margin-top:6px;font-weight:600;">Hình ảnh đính kèm trong ghi chú</figcaption></figure><p><br></p>`;
+            document.execCommand('insertHTML', false, imgHtml);
+            handleNoteInput();
+            showToast('Đã chèn hình ảnh vào nội dung ghi chú!', 'success');
+        });
+        event.target.value = '';
+    }
+
+    function handleImageFileSelect(event) {
+        const file = event.target.files && event.target.files[0];
+        if (file) {
+            processAndAttachImage(file);
+        }
+        event.target.value = '';
+    }
+
+    function compressImageFile(fileOrBlob, callback) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            const img = new Image();
+            img.onload = function () {
+                const maxDim = 1024;
+                let width = img.width;
+                let height = img.height;
+
+                if (width > maxDim || height > maxDim) {
+                    if (width > height) {
+                        height = Math.round((height * maxDim) / width);
+                        width = maxDim;
+                    } else {
+                        width = Math.round((width * maxDim) / height);
+                        height = maxDim;
+                    }
+                }
+
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+
+                const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                callback(compressedDataUrl);
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(fileOrBlob);
+    }
+
+    function processAndAttachImage(fileOrBlob) {
+        compressImageFile(fileOrBlob, (compressedDataUrl) => {
+            attachImageDataUrlToCurrentNote(compressedDataUrl);
+        });
+    }
+
+    function handleEditorDragOver(event) {
+        event.preventDefault();
+        const overlay = document.getElementById('dropzone-overlay');
+        if (overlay) {
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+        }
+    }
+
+    function handleEditorDragLeave(event) {
+        event.preventDefault();
+        const overlay = document.getElementById('dropzone-overlay');
+        if (overlay) {
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+        }
+    }
+
+    function handleEditorDrop(event) {
+        event.preventDefault();
+        const overlay = document.getElementById('dropzone-overlay');
+        if (overlay) {
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+        }
+
+        const files = event.dataTransfer && event.dataTransfer.files;
+        if (files && files.length > 0 && files[0].type.startsWith('image/')) {
+            processAndAttachImage(files[0]);
+        }
+    }
+
+    function attachImageDataUrlToCurrentNote(dataUrl) {
+        const note = getActiveNote();
+        if (!note) return;
+        note.image = dataUrl;
+        note.updatedAt = Date.now();
+        updateImagePreviewUI(dataUrl);
+        saveUserNotes();
+        renderNotesList();
+        showToast('Đã đính kèm hình ảnh vào ghi chú!', 'success');
+    }
+
+    function updateImagePreviewUI(dataUrl) {
+        const container = document.getElementById('note-image-container');
+        const previewImg = document.getElementById('note-image-preview');
+        if (dataUrl) {
+            previewImg.src = dataUrl;
+            container.classList.remove('hidden');
+        } else {
+            previewImg.src = '';
+            container.classList.add('hidden');
+        }
+    }
+
+    function removeCurrentNoteImage() {
+        const note = getActiveNote();
+        if (!note) return;
+        note.image = '';
+        note.updatedAt = Date.now();
+        updateImagePreviewUI('');
+        saveUserNotes();
+        renderNotesList();
+        showToast('Đã xóa ảnh đính kèm.', 'info');
+    }
+
+    function setupPasteImageListener() {
+        document.addEventListener('paste', function (event) {
+            const appScreen = document.getElementById('app-screen');
+            if (!appScreen || appScreen.classList.contains('hidden')) return;
+
+            const items = event.clipboardData && event.clipboardData.items;
+            if (!items) return;
+
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type && items[i].type.startsWith('image/')) {
+                    const blob = items[i].getAsFile();
+                    if (blob) {
+                        event.preventDefault();
+                        processAndAttachImage(blob);
+                        break;
+                    }
+                }
+            }
+        });
+    }
+
+    async function openWebcamModal() {
+        const modal = document.getElementById('webcam-modal');
+        const video = document.getElementById('webcam-video');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        try {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showToast('Trình duyệt của bạn không hỗ trợ Webcam.', 'error');
+                return;
+            }
+            webcamStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: 'environment' },
+                audio: false
+            });
+            video.srcObject = webcamStream;
+        } catch (err) {
+            showToast('Không thể truy cập Webcam. Vui lòng kiểm tra quyền camera.', 'error');
+        }
+    }
+
+    function closeWebcamModal() {
+        if (webcamStream) {
+            webcamStream.getTracks().forEach(track => track.stop());
+            webcamStream = null;
+        }
+        const video = document.getElementById('webcam-video');
+        if (video) {
+            video.srcObject = null;
+        }
+        const modal = document.getElementById('webcam-modal');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    }
+
+    function captureWebcamPhoto() {
+        const video = document.getElementById('webcam-video');
+        const canvas = document.getElementById('webcam-canvas');
+        if (!video || !video.videoWidth || !video.videoHeight) {
+            showToast('Webcam chưa sẵn sàng để chụp ảnh.', 'info');
+            return;
+        }
+
+        const maxDim = 1024;
+        let width = video.videoWidth;
+        let height = video.videoHeight;
+        if (width > maxDim || height > maxDim) {
+            if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+            } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+            }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, width, height);
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        closeWebcamModal();
+        attachImageDataUrlToCurrentNote(dataUrl);
+    }
+
+    // ==================== TÍCH HỢP TRỢ LÝ AI GEMINI (VĂN BẢN, LỊCH TRÌNH & HÌNH ẢNH) ====================
+    function openScheduleModal() {
+        const modal = document.getElementById('schedule-modal');
+        const note = getActiveNote();
+        const goalInput = document.getElementById('schedule-goal-input');
+        if (note && !goalInput.value.trim()) {
+            const existing = `${note.title || ''} - ${stripHtml(note.content || '').slice(0, 140)}`.trim();
+            if (existing && existing !== '-') {
+                goalInput.value = existing;
+            }
+        }
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeScheduleModal() {
+        const modal = document.getElementById('schedule-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    function generateAISchedule() {
+        const goal = document.getElementById('schedule-goal-input').value.trim();
+        const timeframe = document.getElementById('schedule-timeframe').value;
+        const format = document.getElementById('schedule-format').value;
+        const note = getActiveNote();
+
+        const baseContext = goal || `${note?.title || 'Công việc cá nhân'} ${stripHtml(note?.content || '')}`.trim();
+        closeScheduleModal();
+
+        if (format === 'table') {
+            lastAIResultIsHtml = true;
+            const prompt = `Hãy đóng vai chuyên gia quản lý thời gian, lập một BẢNG LỊCH TRÌNH chi tiết bằng tiếng Việt cho mục tiêu: "${baseContext}" trong khung thời gian: "${timeframe}".
+Yêu cầu: Chỉ trả về mã HTML sạch của thẻ <table> với các cột: Thời gian, Hoạt động chi tiết, Mục tiêu / Ghi chú. Không dùng markdown \`\`\`html, chỉ trả về thẻ <table>...</table>.`;
+            callGeminiAPI(prompt, note?.image || '', true);
+        } else {
+            lastAIResultIsHtml = false;
+            const prompt = `Hãy đóng vai chuyên gia quản lý thời gian, gợi ý lịch trình chi tiết theo từng mốc giờ/ngày bằng tiếng Việt cho mục tiêu: "${baseContext}" trong khung thời gian: "${timeframe}". Trình bày rõ ràng, thực tế, dễ thực hiện.`;
+            callGeminiAPI(prompt, note?.image || '', false);
+        }
+    }
+
+    async function callGeminiAPI(promptText, imageDataUrl = '', expectHtmlTable = false) {
+        const loadingEl = document.getElementById('ai-loading');
+        const outputEl = document.getElementById('ai-output-content');
+        const insertBtn = document.getElementById('insert-ai-btn');
+
+        loadingEl.classList.remove('hidden');
+        outputEl.classList.add('hidden');
+        insertBtn.classList.add('hidden');
+
+        // Mở bảng AI trên mobile nếu đang đóng
+        if (window.innerWidth < 1280) {
+            document.getElementById('ai-panel').classList.remove('translate-x-full');
+            document.getElementById('mobile-overlay').classList.remove('hidden');
+        }
+
+        try {
+            const parts = [{ text: promptText }];
+            if (imageDataUrl && imageDataUrl.startsWith('data:image/')) {
+                const splitArr = imageDataUrl.split(',');
+                const mimeType = splitArr[0].match(/:(.*?);/)[1] || 'image/jpeg';
+                const base64Data = splitArr[1];
+                parts.push({
+                    inlineData: {
+                        mimeType: mimeType,
+                        data: base64Data
+                    }
+                });
+            }
+
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts }]
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error('Không thể kết nối tới dịch vụ AI.');
+            }
+
+            const data = await response.json();
+            let replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'AI chưa trả về nội dung. Vui lòng thử lại.';
+            replyText = replyText.replace(/```html|```/gi, '').trim();
+
+            lastAIResultText = replyText;
+            lastAIResultIsHtml = expectHtmlTable && replyText.includes('<table');
+            if (lastAIResultIsHtml) {
+                outputEl.innerHTML = `<div style="overflow-x:auto;">${replyText}</div>`;
+            } else {
+                outputEl.textContent = replyText;
+            }
+            insertBtn.classList.remove('hidden');
+        } catch (error) {
+            const note = getActiveNote();
+            if (expectHtmlTable) {
+                const sampleTable = `<table><tr><th>Khung giờ</th><th>Hoạt động gợi ý (AI)</th><th>Ghi chú</th></tr><tr><td>08:00 - 09:30</td><td>Xác định mục tiêu ưu tiên &amp; kiểm tra thư mục ghi chú</td><td>Tập trung cao độ</td></tr><tr><td>09:45 - 11:30</td><td>Triển khai nội dung chính &amp; đính kèm hình ảnh minh họa</td><td>Hoàn thành 70%</td></tr><tr><td>14:00 - 16:30</td><td>Rà soát bảng tiến độ &amp; tổng kết cuối ngày</td><td>Lưu tự động</td></tr></table>`;
+                lastAIResultText = sampleTable;
+                lastAIResultIsHtml = true;
+                outputEl.innerHTML = `<div style="overflow-x:auto;">${sampleTable}</div>`;
+            } else {
+                const fallbackSummary = stripHtml(note?.content || '').slice(0, 220);
+                lastAIResultIsHtml = false;
+                lastAIResultText = imageDataUrl
+                    ? 'Đã nhận diện hình ảnh đính kèm! Hãy nhập khóa API Gemini hợp lệ để trích xuất toàn bộ văn bản OCR chi tiết từ bức ảnh này.'
+                    : `Gợi ý lịch trình & tóm tắt từ thích thì ghi chú cho tui:\n• 08:00 - 09:30: Khởi động & lập danh sách đầu việc (${note?.title || 'Ghi chú hiện tại'})\n• 09:45 - 11:30: Tập trung xử lý nội dung trọng tâm\n• 14:00 - 16:30: Hoàn thiện chi tiết: ${fallbackSummary || 'Rà soát kết quả và lưu trữ vào thư mục.'}`;
+                outputEl.textContent = lastAIResultText;
+            }
+            insertBtn.classList.remove('hidden');
+        } finally {
+            loadingEl.classList.add('hidden');
+            outputEl.classList.remove('hidden');
+        }
+    }
+
+    function runTextAI(action) {
+        const note = getActiveNote();
+        if (!note) return;
+        const text = `${note.title}\n${stripHtml(note.content)}`.trim();
+
+        if (!text && !note.image) {
+            showToast('Hãy viết nội dung hoặc đính kèm ảnh trước khi dùng AI!', 'info');
+            return;
+        }
+
+        let prompt = '';
+        if (action === 'summarize') {
+            prompt = `Hãy tóm tắt ngắn gọn, súc tích bằng tiếng Việt các ý chính của ghi chú sau thành gạch đầu dòng rõ ràng:\n\n${text}`;
+        } else if (action === 'continue') {
+            prompt = `Hãy đóng vai trợ lý sáng tạo, viết tiếp và mở rộng chi tiết ý tưởng cho ghi chú tiếng Việt dưới đây một cách mạch lạc, thực tế:\n\n${text}`;
+        } else if (action === 'tasks') {
+            prompt = `Từ nội dung ghi chú sau, hãy trích xuất thành danh sách việc cần làm (To-do list) cụ thể, rõ ràng bằng tiếng Việt:\n\n${text}`;
+        }
+
+        callGeminiAPI(prompt, note.image || '');
+    }
+
+    function analyzeImageWithAI(mode) {
+        const note = getActiveNote();
+        if (!note || !note.image) {
+            showToast('Vui lòng tải ảnh lên hoặc chụp ảnh trước khi dùng AI Vision!', 'info');
+            return;
+        }
+
+        const prompt = mode === 'ocr'
+            ? 'Hãy trích xuất toàn bộ chữ viết, văn bản, số liệu có trong hình ảnh này một cách chính xác bằng tiếng Việt (giữ nguyên bố cục đoạn văn hoặc danh sách).'
+            : 'Hãy phân tích chi tiết nội dung hình ảnh này bằng tiếng Việt: mô tả những gì có trong ảnh, tóm tắt thông tin quan trọng và đề xuất ghi chú hành động nếu có.';
+
+        callGeminiAPI(prompt, note.image);
+    }
+
+    function runCustomAI() {
+        const customInput = document.getElementById('ai-custom-prompt');
+        const userQuery = customInput.value.trim();
+        if (!userQuery) {
+            showToast('Vui lòng nhập câu hỏi hoặc yêu cầu cho AI.', 'info');
+            return;
+        }
+
+        const note = getActiveNote();
+        const contextText = note ? `${note.title}\n${stripHtml(note.content)}`.trim() : '';
+        const fullPrompt = `Dựa trên ghi chú hiện tại:\n"${contextText}"\n\nHãy thực hiện yêu cầu sau bằng tiếng Việt: ${userQuery}`;
+
+        customInput.value = '';
+        callGeminiAPI(fullPrompt, note?.image || '');
+    }
+
+    function insertAIResultToNote() {
+        if (!lastAIResultText) return;
+        const editor = document.getElementById('note-editor');
+        let formattedHtml = '';
+        if (lastAIResultIsHtml) {
+            formattedHtml = `<div style="margin:14px 0;"><p style="font-weight:700;color:#991b1b;margin-bottom:6px;">📅 Lịch trình gợi ý bởi AI Gemini:</p>${lastAIResultText}</div><p><br></p>`;
+        } else {
+            formattedHtml = `<blockquote style="border-left:4px solid #f59e0b;background:#fffbeb;padding:10px 14px;margin:12px 0;border-radius:0 10px 10px 0;"><strong>✨ Gợi ý từ AI Gemini:</strong><br>${escapeHtml(lastAIResultText).replace(/\n/g, '<br>')}</blockquote><p><br></p>`;
+        }
+        editor.innerHTML += formattedHtml;
+        handleNoteInput();
+        showToast('Đã chèn nội dung AI vào ghi chú!', 'success');
+    }
+
+    // ==================== ĐIỀU HƯỚNG MOBILE & TIỆN ÍCH ====================
+    function toggleMobileSidebar() {
+        const sidebar = document.getElementById('notes-sidebar');
+        const aiPanel = document.getElementById('ai-panel');
+        const overlay = document.getElementById('mobile-overlay');
+        aiPanel.classList.add('translate-x-full');
+        sidebar.classList.toggle('-translate-x-full');
+        overlay.classList.toggle('hidden', sidebar.classList.contains('-translate-x-full'));
+    }
+
+    function toggleMobileAIPanel() {
+        const sidebar = document.getElementById('notes-sidebar');
+        const aiPanel = document.getElementById('ai-panel');
+        const overlay = document.getElementById('mobile-overlay');
+        sidebar.classList.add('-translate-x-full');
+        aiPanel.classList.toggle('translate-x-full');
+        overlay.classList.toggle('hidden', aiPanel.classList.contains('translate-x-full'));
+    }
+
+    function closeMobileDrawers() {
+        document.getElementById('notes-sidebar').classList.add('-translate-x-full');
+        document.getElementById('ai-panel').classList.add('translate-x-full');
+        document.getElementById('mobile-overlay').classList.add('hidden');
+    }
+
+    function stripHtml(html) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = html || '';
+        return (tmp.textContent || tmp.innerText || '').trim();
+    }
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function formatDate(timestamp) {
+        if (!timestamp) return 'Vừa xong';
+        const d = new Date(timestamp);
+        const pad = n => String(n).padStart(2, '0');
+        return `${pad(d.getHours())}:${pad(d.getMinutes())} • ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+    }
+
+    function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const colors = {
+            success: 'linear-gradient(90deg, #dc2626, #ea580c)',
+            error: 'linear-gradient(90deg, #991b1b, #dc2626)',
+            info: 'linear-gradient(90deg, #ea580c, #f59e0b)'
+        };
+        toast.style.cssText = `background:${colors[type] || colors.info};color:#ffffff;padding:0.65rem 1rem;border-radius:0.85rem;font-size:0.8rem;font-weight:600;box-shadow:0 10px 25px rgba(127,29,29,0.28);border:1px solid #fde68a;pointer-events:auto;transition:opacity 0.25s ease;`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 250);
+        }, 2800);
+    }
+</script>
+</body>
+</html>
